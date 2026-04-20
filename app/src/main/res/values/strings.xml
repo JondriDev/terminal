@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mesin</string>
+    <string name="extra_key_esc">ESC</string>
+    <string name="extra_key_tab">TAB</string>
+    <string name="extra_key_ctrl">CTRL</string>
+    <string name="extra_key_alt">ALT</string>
+    <string name="extra_key_home">HOME</string>
+    <string name="extra_key_end">END</string>
+    <string name="extra_key_pgup">PGUP</string>
+    <string name="extra_key_pgdn">PGDN</string>
+    <string name="extra_key_up">↑</string>
+    <string name="extra_key_down">↓</string>
+    <string name="extra_key_left">←</string>
+    <string name="extra_key_right">→</string>
+    <string name="extra_key_slash">/</string>
+    <string name="extra_key_dash">-</string>
+    <string name="back_pressed_exit_toast">Press back again to exit</string>
+    <string name="session_finished">[Session ended]</string>
+    <string name="copy_action">Copy</string>
+    <string name="paste_action">Paste</string>
+    <string name="select_all_action">Select all</string>
+</resources>

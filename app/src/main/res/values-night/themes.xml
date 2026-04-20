@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Mesin" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:statusBarColor">@color/terminal_background</item>
+        <item name="android:navigationBarColor">@color/extra_keys_background</item>
+        <item name="android:windowBackground">@color/terminal_background</item>
+        <item name="colorPrimary">@color/launcher_foreground</item>
+        <item name="colorOnPrimary">@color/terminal_background</item>
+        <item name="colorSurface">@color/terminal_background</item>
+        <item name="colorOnSurface">@color/terminal_foreground</item>
+        <item name="colorSurfaceVariant">@color/extra_keys_background</item>
+        <item name="colorOnSurfaceVariant">@color/extra_keys_foreground</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+</resources>

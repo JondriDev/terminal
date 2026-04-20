@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="terminal_background">#FF0A0E14</color>
+    <color name="terminal_foreground">#FFE6E1CF</color>
+    <color name="terminal_cursor">#FFE6E1CF</color>
+    <color name="terminal_selection">#554A5569</color>
+
+    <color name="extra_keys_background">#FF1A1F28</color>
+    <color name="extra_keys_foreground">#FFE6E1CF</color>
+    <color name="extra_keys_pressed">#FF2C333F</color>
+    <color name="extra_keys_toggled">#FF39BAE6</color>
+
+    <color name="launcher_background">#FF0A0E14</color>
+    <color name="launcher_foreground">#FF39BAE6</color>
+</resources>
