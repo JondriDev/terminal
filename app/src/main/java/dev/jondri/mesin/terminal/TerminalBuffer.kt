@@ -120,11 +120,6 @@ class TerminalBuffer(
         screenFirstRow = 0
         transcriptRows = minOf(oldTranscript, newTotalRows - newScreenRows)
 
-        // Copy what we can from the old ring, preserving visual order.
-        // Source range is from oldFirstExternal..oldLastExternal.
-        val sourceStart = -oldTranscript
-        val sourceEnd = oldScreenFirst + (screenRows - 1) // unused
-        // Figure out how many rows we actually want to keep: what fits in new buffer.
         val rowsToKeep = minOf(oldTranscript + screenRows, newTotalRows)
         val startExternal = (oldTranscript + screenRows) - rowsToKeep - oldTranscript
         // startExternal is relative to old external coordinates
@@ -155,9 +150,6 @@ class TerminalBuffer(
         columns = newColumns
         screenRows = newScreenRows
         totalRows = newTotalRows
-
-        @Suppress("UNUSED_VARIABLE")
-        val _unused = sourceStart + sourceEnd // keep symbols reachable
     }
 
     private fun oldExternalToInternal(ext: Int, oldFirst: Int, oldTotal: Int): Int {

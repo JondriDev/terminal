@@ -200,7 +200,7 @@ class TerminalEmulator(
             STATE_GROUND -> handleGround(cp)
             STATE_ESC -> handleEsc(cp)
             STATE_CSI -> handleCsi(cp)
-            STATE_OSC -> handleOsc(cp)
+            STATE_OSC, STATE_OSC_ESC -> handleOsc(cp)
             STATE_CHARSET -> handleCharset(cp)
         }
     }
@@ -690,8 +690,8 @@ class TerminalEmulator(
         val pt = raw.substring(semi + 1)
         when (ps) {
             0, 1, 2 -> {
-                title = pt
-                client.onTitleChanged(pt)
+                title = pt.take(TITLE_MAX_LENGTH)
+                client.onTitleChanged(title)
             }
             4 -> {} // set palette color (ignored; could parse)
             10 -> {
@@ -707,14 +707,15 @@ class TerminalEmulator(
                 if (c != 0) colors.current[TextStyle.CI_CURSOR] = c
             }
             52 -> {
-                // OSC 52;c;<base64>
                 val secondSemi = pt.indexOf(';')
                 if (secondSemi >= 0) {
                     val data = pt.substring(secondSemi + 1)
-                    try {
-                        val bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT)
-                        client.onClipboardText(String(bytes, Charsets.UTF_8))
-                    } catch (_: Throwable) {}
+                    if (data.length <= CLIPBOARD_BASE64_MAX) {
+                        try {
+                            val bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT)
+                            client.onClipboardText(String(bytes, Charsets.UTF_8))
+                        } catch (_: Throwable) {}
+                    }
                 }
             }
             104 -> colors.resetAll()
@@ -745,5 +746,7 @@ class TerminalEmulator(
 
         private const val MAX_ARGS = 32
         private const val OSC_MAX = 4096
+        private const val TITLE_MAX_LENGTH = 256
+        private const val CLIPBOARD_BASE64_MAX = 65536
     }
 }

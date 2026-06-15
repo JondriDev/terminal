@@ -135,6 +135,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         session?.finishIfRunning()
+        session?.clearScrollback()
         session = null
     }
 }

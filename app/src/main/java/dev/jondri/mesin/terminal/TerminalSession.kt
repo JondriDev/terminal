@@ -29,6 +29,7 @@ class TerminalSession(
     val client: TerminalSessionClient,
 ) {
 
+    @Volatile
     var emulator: TerminalEmulator? = null
         private set
 
@@ -127,8 +128,15 @@ class TerminalSession(
     fun finishIfRunning() {
         if (!isRunning) return
         try {
-            android.os.Process.sendSignal(shellPid, 9 /* SIGKILL */)
+            android.os.Process.sendSignal(shellPid, 15 /* SIGTERM */)
         } catch (_: Throwable) {}
+        handler.postDelayed({
+            if (isRunning) {
+                try {
+                    android.os.Process.sendSignal(shellPid, 9 /* SIGKILL */)
+                } catch (_: Throwable) {}
+            }
+        }, 200)
     }
 
     // =====================================================================
@@ -197,7 +205,6 @@ class TerminalSession(
     private fun onProcessExitedOnMain(status: Int) {
         exitStatus = status
         isRunning = false
-        // Drain any remaining output and then surface the exit to the client.
         drainInputOnMain()
         val em = emulator
         if (em != null) {
@@ -211,6 +218,11 @@ class TerminalSession(
             masterFd = -1
         }
         client.onSessionFinished(this)
+    }
+
+    fun clearScrollback() {
+        val em = emulator ?: return
+        em.reset()
     }
 
     // =====================================================================
@@ -237,15 +249,15 @@ class TerminalSession(
      */
     private fun wrapFd(fd: Int): FileDescriptor {
         val d = FileDescriptor()
-        return try {
+        try {
             val field = FileDescriptor::class.java.getDeclaredField("descriptor")
             field.isAccessible = true
             field.setInt(d, fd)
-            d
         } catch (t: Throwable) {
             Log.e("TerminalSession", "Cannot set FileDescriptor.descriptor via reflection", t)
-            d
+            throw RuntimeException("Failed to wrap native fd $fd into FileDescriptor", t)
         }
+        return d
     }
 
     companion object {
