@@ -18,8 +18,8 @@
     'aplikasi-ai': 'https://jondridev.github.io/aplikasi-ai-indonesia/',
     'aplikasi': 'https://jondridev.github.io/aplikasi-ai-indonesia/',
     'mesin': 'https://jondridev.github.io/mesin/',
-    'hub': 'https://jondridev.github.io/',
-    'core': 'https://jondridev.github.io/',
+    'hub': 'https://jondridev.github.io/JondriDev/',
+    'core': 'https://jondridev.github.io/JondriDev/',
     'github': 'https://github.com/JondriDev'
   };
 
