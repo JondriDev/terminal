@@ -8,6 +8,28 @@ Mesin ("machine" in Indonesian) is a desktop-grade terminal emulator for Android
 
 It is the terminal node of the **JondriDev ecosystem** — one account, one mesh, one design language across every app.
 
+## 🌐 Web demo
+
+A browser can't `fork`/`exec` a real PTY — so Mesin also ships a **self-contained
+web build** in [`web/`](web/) that reuses the same VT100/ANSI renderer model and
+runs a simulated shell (`mesin-sh`) over it. Same Deep Field palette, same block
+cursor, same key handling — minus the kernel.
+
+> 🔭 **Live:** https://jondridev.github.io/mesin/
+
+```bash
+# It's static — no build step. Serve the folder and open it:
+cd web && python3 -m http.server 8080   # → http://localhost:8080
+```
+
+The web terminal has a real cell grid + ANSI state machine ([`terminal.js`](web/terminal.js)),
+the XENO 256-colour palette ported 1:1 from `TerminalColorScheme.kt`
+([`palette.js`](web/palette.js)), and a line-editing shell with history,
+tab-completion and an in-memory filesystem ([`shell.js`](web/shell.js)). Try
+`help`, `neofetch`, `tree`, `colors`, `open hub`. Pushing to `main` auto-deploys
+via [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)
+(enable **Settings → Pages → Source → GitHub Actions** once).
+
 ## Architecture
 
 ```
