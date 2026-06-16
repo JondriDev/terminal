@@ -243,7 +243,7 @@ class TerminalView @JvmOverloads constructor(
     }
 
     private fun dpToPx(dp: Float): Float = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_SP, dp, resources.displayMetrics
+        TypedValue.COMPLEX_UNIT_DIP, dp, resources.displayMetrics
     )
 
     companion object {

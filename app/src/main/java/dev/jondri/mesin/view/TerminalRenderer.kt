@@ -184,7 +184,11 @@ class TerminalRenderer(textSizePx: Float) {
         return if (trueColor) {
             0xFF shl 24 or (value and 0xFFFFFF)
         } else {
-            val idx = if (value in palette.indices) value else defaultIndex
+            val idx = when {
+                value in palette.indices -> value
+                defaultIndex in palette.indices -> defaultIndex
+                else -> 0
+            }
             palette[idx]
         }
     }

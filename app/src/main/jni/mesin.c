@@ -63,7 +63,9 @@ static int create_subprocess_impl(JNIEnv *env,
     sz.ws_col = (unsigned short)cols;
     sz.ws_xpixel = (unsigned short)(cols * cell_width);
     sz.ws_ypixel = (unsigned short)(rows * cell_height);
-    ioctl(ptm, TIOCSWINSZ, &sz);
+    if (ioctl(ptm, TIOCSWINSZ, &sz) < 0) {
+        ALOGE("ioctl TIOCSWINSZ failed: %s", strerror(errno));
+    }
 
     pid_t pid = fork();
     if (pid < 0) {
