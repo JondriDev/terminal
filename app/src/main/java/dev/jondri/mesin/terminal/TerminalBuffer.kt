@@ -42,8 +42,8 @@ class TerminalBuffer(
      * [topMargin, bottomMargin) (exclusive). Content above the margin region
      * that scrolls off the top is pushed to the transcript.
      */
-    fun scrollDownOneLine(topMargin: Int, bottomMargin: Int, style: Long) {
-        if (topMargin == 0 && bottomMargin == screenRows) {
+    fun scrollDownOneLine(topMargin: Int, bottomMargin: Int, style: Long, toTranscript: Boolean = true) {
+        if (toTranscript && topMargin == 0 && bottomMargin == screenRows) {
             // Fast path: entire screen scrolls, push the top line to transcript.
             if (transcriptRows < totalRows - screenRows) {
                 transcriptRows++
@@ -115,10 +115,9 @@ class TerminalBuffer(
         val oldScreenFirst = screenFirstRow
         val oldTranscript = transcriptRows
 
-        // Reset state for the new geometry.
+        // Reset state for the new geometry. screenFirstRow and transcriptRows are
+        // recomputed unconditionally once the kept rows are copied in below.
         lines = Array(newTotalRows) { TerminalRow(newColumns, style) }
-        screenFirstRow = 0
-        transcriptRows = minOf(oldTranscript, newTotalRows - newScreenRows)
 
         val rowsToKeep = minOf(oldTranscript + screenRows, newTotalRows)
         val startExternal = (oldTranscript + screenRows) - rowsToKeep - oldTranscript

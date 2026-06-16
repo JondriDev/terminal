@@ -450,7 +450,9 @@ class TerminalEmulator(
     private fun deleteLines(n: Int) {
         if (cursorRow < topMargin || cursorRow >= bottomMargin) return
         val count = minOf(n, bottomMargin - cursorRow)
-        repeat(count) { screen.scrollDownOneLine(cursorRow, bottomMargin, currentStyle) }
+        // Deleting lines is an in-region scroll; it must never spill content into
+        // the scrollback transcript, even at the top of a full-height screen.
+        repeat(count) { screen.scrollDownOneLine(cursorRow, bottomMargin, currentStyle, toTranscript = false) }
     }
 
     private fun insertBlanks(n: Int) {
