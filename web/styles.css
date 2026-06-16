@@ -1,0 +1,172 @@
+/* XENO "Deep Field" — Mesin web terminal chrome.
+   Mirrors the design system: void backdrop, holographic glass, signal rims. */
+:root {
+  --void: #03060E;
+  --abyss: #070D1C;
+  --signal: #34F5D6;
+  --aurora: #5CF0A8;
+  --plasma: #B06BFF;
+  --ion: #4D9BFF;
+  --xenon: #D6FBF4;
+  --text: #DCE8F2;
+  --text2: #7A98B4;
+  --text3: #32465E;
+  --hair: rgba(120, 200, 224, 0.14);
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --display: 'Sora', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--display);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Living constellation backdrop — layered radial signals over the void. */
+.field {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(1100px 760px at 50% -18%, rgba(52, 245, 214, 0.16), transparent 60%),
+    radial-gradient(900px 720px at 112% 8%, rgba(77, 155, 255, 0.14), transparent 60%),
+    radial-gradient(840px 720px at -12% 62%, rgba(176, 107, 255, 0.13), transparent 62%),
+    var(--void);
+}
+.field::after {
+  content: ""; position: absolute; inset: 0; opacity: 0.5;
+  background-image: radial-gradient(rgba(214, 251, 244, 0.35) 0.6px, transparent 0.7px);
+  background-size: 64px 64px; mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+          mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+}
+
+.wrap {
+  position: relative; z-index: 1;
+  height: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(12px, 2.4vw, 26px);
+  display: flex; flex-direction: column;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+
+/* ── Masthead ───────────────────────────────────────────────── */
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.brand .glyph {
+  color: var(--signal); font-size: 20px;
+  text-shadow: 0 0 18px rgba(52, 245, 214, 0.7); transform: translateY(2px);
+}
+.brand .name {
+  font-weight: 800; letter-spacing: 0.34em; font-size: clamp(16px, 2.2vw, 20px);
+  color: var(--xenon); text-indent: 0.34em;
+}
+.brand .tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--text2); white-space: nowrap;
+}
+.links { display: flex; gap: 18px; }
+.links a {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em;
+  color: var(--text2); text-decoration: none; transition: color 0.18s, text-shadow 0.18s;
+}
+.links a:hover { color: var(--signal); text-shadow: 0 0 14px rgba(52, 245, 214, 0.55); }
+
+/* ── Holographic glass ──────────────────────────────────────── */
+.holo {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(52, 245, 214, 0.06), rgba(28, 58, 74, 0.10) 46%, rgba(3, 6, 14, 0.30)) ,
+    rgba(7, 13, 28, 0.42);
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  box-shadow:
+    inset 1px 1px 0 rgba(52, 245, 214, 0.16),
+    inset -1px -1px 0 rgba(3, 6, 14, 0.6),
+    0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+.holo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.45;
+  background: repeating-linear-gradient(0deg, rgba(120, 200, 224, 0.05) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+
+/* ── Terminal shell ─────────────────────────────────────────── */
+.term-shell { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.term-bar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 14px; border-bottom: 1px solid var(--hair);
+  background: linear-gradient(180deg, rgba(8, 16, 30, 0.55), rgba(8, 16, 30, 0.15));
+}
+.dots { display: flex; gap: 7px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; opacity: 0.92; }
+.d-sig { background: var(--signal); box-shadow: 0 0 9px var(--signal); }
+.d-aur { background: var(--aurora); box-shadow: 0 0 9px var(--aurora); }
+.d-pla { background: var(--plasma); box-shadow: 0 0 9px var(--plasma); }
+.term-title {
+  font-family: var(--mono); font-size: 12.5px; color: var(--text); letter-spacing: 0.04em;
+  flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.term-title .sep { color: var(--text3); }
+.term-title .path { color: var(--ion); }
+.term-meta { font-family: var(--mono); font-size: 11px; color: var(--text2); display: flex; gap: 10px; align-items: center; }
+.term-meta .live { color: var(--aurora); letter-spacing: 0.08em; }
+
+.term-stage { flex: 1; min-height: 0; padding: 10px; background: var(--void); }
+.term-host {
+  position: relative; width: 100%; height: 100%;
+  outline: none; cursor: text; overflow: hidden;
+}
+.term-host canvas { display: block; }
+
+/* Invisible input overlay (mobile keyboard / IME / paste capture). */
+.xeno-input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; border: 0; resize: none; outline: none;
+  background: transparent; color: transparent; caret-color: transparent;
+  font-size: 16px; /* prevents iOS focus-zoom */
+  white-space: pre; overflow: hidden; z-index: 2;
+}
+.term-host:focus-within { box-shadow: inset 0 0 0 1px rgba(52, 245, 214, 0.22); border-radius: 8px; }
+
+/* ── Extra keys ─────────────────────────────────────────────── */
+.extra-keys {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 10px 12px; border-top: 1px solid var(--hair);
+  background: linear-gradient(0deg, rgba(8, 16, 30, 0.5), rgba(8, 16, 30, 0.12));
+}
+.extra-keys button {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em;
+  color: var(--text2); background: rgba(52, 245, 214, 0.05);
+  border: 1px solid var(--hair); border-radius: 9px;
+  padding: 7px 11px; min-width: 40px; cursor: pointer;
+  transition: all 0.14s ease; -webkit-user-select: none; user-select: none;
+}
+.extra-keys button:hover { color: var(--signal); border-color: rgba(52, 245, 214, 0.4); background: rgba(52, 245, 214, 0.1); }
+.extra-keys button:active { transform: translateY(1px); background: rgba(52, 245, 214, 0.18); }
+.extra-keys button.warn:hover { color: #FF8FA6; border-color: rgba(255, 107, 138, 0.45); background: rgba(255, 107, 138, 0.1); }
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  font-family: var(--mono); font-size: 11px; color: var(--text3); flex-wrap: wrap;
+}
+.foot .hint { color: var(--text2); }
+.foot .hint b { color: var(--aurora); font-weight: 700; }
+.foot .sub { color: var(--text3); }
+
+@media (max-width: 620px) {
+  .brand .tag { display: none; }
+  .foot .sub { display: none; }
+  .term-title .path { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot { box-shadow: none; }
+}
