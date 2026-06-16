@@ -20,25 +20,26 @@ object TerminalColorScheme {
     private fun buildDefaultPalette(): IntArray {
         val p = IntArray(TextStyle.NUM_INDEXED_COLORS)
 
-        // 0-7 standard dim (based on common xterm defaults, slightly brightened).
-        p[0] = 0xFF000000.toInt()
-        p[1] = 0xFFCD0000.toInt()
-        p[2] = 0xFF00CD00.toInt()
-        p[3] = 0xFFCDCD00.toInt()
-        p[4] = 0xFF0000EE.toInt()
-        p[5] = 0xFFCD00CD.toInt()
-        p[6] = 0xFF00CDCD.toInt()
-        p[7] = 0xFFE5E5E5.toInt()
+        // 0-7 standard, tuned to the XENO "Deep Field" palette so the shell
+        // glows in the same bioluminescent language as the rest of the ecosystem.
+        p[0] = 0xFF0A1018.toInt()  // near-void black
+        p[1] = 0xFFFF6B8A.toInt()  // danger
+        p[2] = 0xFF5CF0A8.toInt()  // aurora green
+        p[3] = 0xFFFFCF6B.toInt()  // warn amber
+        p[4] = 0xFF4D9BFF.toInt()  // ion blue
+        p[5] = 0xFFB06BFF.toInt()  // plasma violet
+        p[6] = 0xFF34F5D6.toInt()  // signal teal
+        p[7] = 0xFFC7D6E2.toInt()  // dim text
 
-        // 8-15 bright.
-        p[8] = 0xFF7F7F7F.toInt()
-        p[9] = 0xFFFF0000.toInt()
-        p[10] = 0xFF00FF00.toInt()
-        p[11] = 0xFFFFFF00.toInt()
-        p[12] = 0xFF5C5CFF.toInt()
-        p[13] = 0xFFFF00FF.toInt()
-        p[14] = 0xFF00FFFF.toInt()
-        p[15] = 0xFFFFFFFF.toInt()
+        // 8-15 bright variants.
+        p[8] = 0xFF3A4D60.toInt()
+        p[9] = 0xFFFF8FA6.toInt()
+        p[10] = 0xFF8CF7C2.toInt()
+        p[11] = 0xFFFFE08A.toInt()
+        p[12] = 0xFF7FB4FF.toInt()
+        p[13] = 0xFFC99BFF.toInt()
+        p[14] = 0xFF6FFAE6.toInt()
+        p[15] = 0xFFEAF6FF.toInt()
 
         // 16-231: 6x6x6 color cube.
         val steps = intArrayOf(0x00, 0x5F, 0x87, 0xAF, 0xD7, 0xFF)
@@ -53,10 +54,10 @@ object TerminalColorScheme {
             p[232 + j] = 0xFF shl 24 or (v shl 16) or (v shl 8) or v
         }
 
-        // Defaults (tuned for Ayu-dark-ish feel).
-        p[TextStyle.CI_FOREGROUND] = 0xFFE6E1CF.toInt()
-        p[TextStyle.CI_BACKGROUND] = 0xFF0A0E14.toInt()
-        p[TextStyle.CI_CURSOR] = 0xFFE6E1CF.toInt()
+        // Defaults — XENO Deep Field: xenon glow on void, signal-teal cursor.
+        p[TextStyle.CI_FOREGROUND] = 0xFFD6FBF4.toInt()
+        p[TextStyle.CI_BACKGROUND] = 0xFF03060E.toInt()
+        p[TextStyle.CI_CURSOR] = 0xFF34F5D6.toInt()
 
         return p
     }
