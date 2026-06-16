@@ -352,6 +352,10 @@
       var k = e.key;
 
       if (e.ctrlKey && !e.metaKey) {
+        // Let Ctrl+V fall through to the browser so the native paste fires
+        // (Ctrl+V is the paste shortcut on Windows/Linux; Cmd+V on macOS is
+        // already excluded above). Other Ctrl-combos emit control bytes.
+        if (k === 'v' || k === 'V') return;
         if (k.length === 1 && /[a-z]/i.test(k)) {
           e.preventDefault();
           self._emit(String.fromCharCode(k.toUpperCase().charCodeAt(0) - 64)); // Ctrl-A => 1
@@ -394,8 +398,19 @@
     ta.addEventListener('paste', function (e) {
       e.preventDefault();
       var text = (e.clipboardData || global.clipboardData).getData('text');
-      if (text) self._emit(text.replace(/\r\n/g, '\r').replace(/\n/g, '\r'));
       ta.value = '';
+      if (!text) return;
+      // Emit printable runs separated by carriage returns, the same way the
+      // `input` listener does, so a multi-line paste submits line-by-line
+      // instead of collapsing into a single command.
+      text = text.replace(/\r\n/g, '\r').replace(/\n/g, '\r');
+      var out = '';
+      for (var i = 0; i < text.length; i++) {
+        var code = text.charCodeAt(i);
+        if (text[i] === '\r') { if (out) { self._emit(out); out = ''; } self._emit('\r'); }
+        else if (code >= 0x20 && code !== 0x7f) out += text[i];
+      }
+      if (out) self._emit(out);
     });
 
     host.addEventListener('wheel', function (e) {
