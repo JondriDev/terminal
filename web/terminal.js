@@ -348,8 +348,13 @@
 
     ta.addEventListener('keydown', function (e) {
       if (e.isComposing) return;
-      if (e.altKey && !e.ctrlKey) return;
       var k = e.key;
+
+      // Alt+<char> → ESC-prefixed byte (Meta), the standard terminal convention.
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (k.length === 1) { e.preventDefault(); self._emit('\x1b' + k); }
+        return;
+      }
 
       if (e.ctrlKey && !e.metaKey) {
         // Let Ctrl+V fall through to the browser so the native paste fires

@@ -31,15 +31,45 @@
     if (window.ResizeObserver) new ResizeObserver(onResize).observe(host);
     window.addEventListener('resize', onResize);
 
-    // On-screen extra-keys bar (touch-friendly).
-    document.getElementById('keys').addEventListener('click', function (e) {
+    // On-screen extra-keys bar (touch-friendly), with Termux-style one-shot
+    // CTRL / ALT modifiers: tap a modifier, then a key, and it is folded into a
+    // control byte (CTRL) or ESC-prefixed (ALT). The modifier clears after use.
+    var keysEl = document.getElementById('keys');
+    var mods = { ctrl: false, alt: false };
+
+    function syncMods() {
+      var btns = keysEl.querySelectorAll('button[data-mod]');
+      for (var i = 0; i < btns.length; i++) {
+        var name = btns[i].getAttribute('data-mod');
+        var on = mods[name];
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        btns[i].classList.toggle('on', on);
+      }
+    }
+
+    function applyMods(seq) {
+      // CTRL only meaningfully combines with a single printable character.
+      if (mods.ctrl && seq.length === 1) {
+        var code = seq.toUpperCase().charCodeAt(0);
+        if (code >= 64 && code <= 95) seq = String.fromCharCode(code - 64);
+        else if (code >= 97 && code <= 122) seq = String.fromCharCode(code - 96);
+      }
+      if (mods.alt) seq = '\x1b' + seq;
+      mods.ctrl = false; mods.alt = false; syncMods();
+      return seq;
+    }
+
+    keysEl.addEventListener('click', function (e) {
       var btn = e.target.closest('button');
       if (!btn) return;
+      var mod = btn.getAttribute('data-mod');
+      if (mod) { mods[mod] = !mods[mod]; syncMods(); term.focus(); return; }
+
       var act = btn.getAttribute('data-act');
-      if (act === 'clear') term.send('\x0c');
+      if (act === 'clear') { mods.ctrl = mods.alt = false; syncMods(); term.send('\x0c'); }
       else if (act === 'pgup') term.scrollLines(term.rows - 1);
       else if (act === 'pgdn') term.scrollLines(-(term.rows - 1));
-      else if (btn.hasAttribute('data-seq')) term.send(btn.getAttribute('data-seq'));
+      else if (btn.hasAttribute('data-seq')) term.send(applyMods(btn.getAttribute('data-seq')));
       term.focus();
     });
 

@@ -152,6 +152,12 @@ body {
 .extra-keys button:hover { color: var(--signal); border-color: rgba(52, 245, 214, 0.4); background: rgba(52, 245, 214, 0.1); }
 .extra-keys button:active { transform: translateY(1px); background: rgba(52, 245, 214, 0.18); }
 .extra-keys button.warn:hover { color: #FF8FA6; border-color: rgba(255, 107, 138, 0.45); background: rgba(255, 107, 138, 0.1); }
+/* Sticky modifier (CTRL / ALT) latched on. */
+.extra-keys button[data-mod].on {
+  color: var(--void); background: var(--signal);
+  border-color: var(--signal); font-weight: 700;
+  box-shadow: 0 0 14px rgba(52, 245, 214, 0.55);
+}
 
 /* ── Footer ─────────────────────────────────────────────────── */
 .foot {

@@ -61,6 +61,11 @@
     this.history = [];
     this.histIndex = -1;
     this.stash = '';
+    this.env = {
+      USER: 'jondri', HOME: '/home/jondridev', SHELL: '/usr/bin/mesin-sh',
+      TERM: 'xterm-256color', LANG: 'en_US.UTF-8', PATH: '/usr/bin:/bin',
+      THEME: 'deep-field', MESH: 'xeno'
+    };
 
     var self = this;
     term.onData = function (d) { self.feed(d); };
@@ -258,12 +263,15 @@
       this.println('');
       var rows = [
         ['help', 'this list'], ['about', 'about Mesin & the ecosystem'],
-        ['neofetch', 'system readout'], ['ls / cd / pwd', 'navigate the mesh'],
-        ['cat <file>', 'print a file'], ['tree [path]', 'recursive listing'],
-        ['mkdir / touch / rm', 'mutate the in-memory fs'], ['echo <text>', 'print text'],
-        ['colors', 'ANSI palette test'], ['date / uname / whoami', 'environment'],
-        ['history', 'command history'], ['open <node>', 'open an app in a new tab'],
-        ['clear', 'clear the screen'], ['banner', 'reprint the welcome']
+        ['neofetch', 'system readout'], ['ls [-la] / cd / pwd', 'navigate the mesh'],
+        ['cat / head / tail', 'read files'], ['tree [path]', 'recursive listing'],
+        ['grep / wc / find', 'search & count'], ['mkdir / touch / rm', 'mutate the fs'],
+        ['cp / mv', 'copy / move nodes'], ['echo / printf', 'print text'],
+        ['env / export / which', 'environment'], ['date / uptime / whoami', 'system'],
+        ['uname [-a] / hostname', 'identity'], ['seq / expr', 'numbers'],
+        ['colors', 'ANSI palette test'], ['history', 'command history'],
+        ['open <node>', 'open an app in a new tab'], ['clear', 'clear the screen'],
+        ['banner', 'reprint the welcome']
       ];
       for (var i = 0; i < rows.length; i++) {
         this.println('  ' + AUR + this._pad(rows[i][0], 22) + R + DIM + rows[i][1] + R);
@@ -333,10 +341,12 @@
         return c.type === 'dir' ? ION + B + n + '/' + R : (n.charAt(0) === '.' ? DIM + n + R : n);
       });
       if (flags.indexOf('l') >= 0) {
+        this.println(DIM + 'total ' + names.length + R);
         styled.forEach(function (s, i) {
           var c = node.children[names[i]];
           var meta = c.type === 'dir' ? 'drwxr-xr-x' : '-rw-r--r--';
-          self.println(DIM + meta + '  ' + R + s);
+          var size = c.type === 'dir' ? 4096 : (c.content ? c.content.length : 0);
+          self.println(DIM + meta + ' jondri xeno ' + self._padL(String(size), 6) + ' Jun 18 ' + R + s);
         });
       } else {
         this.println(this._columns(styled, names));
@@ -399,14 +409,166 @@
       else this.println(DAN + 'rm: no such file: ' + R + t);
     };
 
-    cmds.echo = function (args) { this.println(args.join(' ')); };
+    cmds.cp = function (args) {
+      var paths = args.filter(function (a) { return a.charAt(0) !== '-'; });
+      if (paths.length < 2) return this.println(DIM + 'usage: cp <src> <dst>' + R);
+      var src = this._resolve(paths[0]);
+      if (!src) return this.println(DAN + 'cp: no such file: ' + R + paths[0]);
+      var clone = JSON.parse(JSON.stringify(src));
+      var dstName = this._basename(paths[1]);
+      var dstParent = this._resolve(this._dirname(paths[1]));
+      if (!dstParent || dstParent.type !== 'dir') return this.println(DAN + 'cp: no such directory: ' + R + paths[1]);
+      dstParent.children[dstName] = clone;
+    };
+    cmds.mv = function (args) {
+      var paths = args.filter(function (a) { return a.charAt(0) !== '-'; });
+      if (paths.length < 2) return this.println(DIM + 'usage: mv <src> <dst>' + R);
+      var srcName = this._basename(paths[0]);
+      var srcParent = this._resolve(this._dirname(paths[0]));
+      if (!srcParent || !srcParent.children[srcName]) return this.println(DAN + 'mv: no such file: ' + R + paths[0]);
+      var node = srcParent.children[srcName];
+      var dstName = this._basename(paths[1]);
+      var dstParent = this._resolve(this._dirname(paths[1]));
+      if (!dstParent || dstParent.type !== 'dir') return this.println(DAN + 'mv: no such directory: ' + R + paths[1]);
+      dstParent.children[dstName] = node;
+      delete srcParent.children[srcName];
+    };
+
+    cmds.head = function (args) { this._headTail(args, true); };
+    cmds.tail = function (args) { this._headTail(args, false); };
+
+    cmds.wc = function (args) {
+      var paths = args.filter(function (a) { return a.charAt(0) !== '-'; });
+      var flags = args.filter(function (a) { return a.charAt(0) === '-'; }).join('');
+      if (!paths[0]) return this.println(DIM + 'usage: wc [-lwc] <file>' + R);
+      var node = this._resolve(paths[0]);
+      if (!node || node.type !== 'file') return this.println(DAN + 'wc: no such file: ' + R + paths[0]);
+      var text = node.content;
+      var lines = text.length ? text.replace(/\n$/, '').split('\n').length : 0;
+      var words = text.split(/\s+/).filter(Boolean).length;
+      var bytes = text.length;
+      var only = flags.replace(/-/g, '');
+      var self = this;
+      var out = [];
+      if (!only || only.indexOf('l') >= 0) out.push(lines);
+      if (!only || only.indexOf('w') >= 0) out.push(words);
+      if (!only || only.indexOf('c') >= 0) out.push(bytes);
+      this.println(out.map(function (n) { return self._pad(String(n), 7); }).join('') + ' ' + paths[0]);
+    };
+
+    cmds.grep = function (args) {
+      var flags = args.filter(function (a) { return a.charAt(0) === '-'; }).join('');
+      var rest = args.filter(function (a) { return a.charAt(0) !== '-'; });
+      var pat = rest[0];
+      if (pat == null) return this.println(DIM + 'usage: grep [-in] <pattern> <file>' + R);
+      var ci = flags.indexOf('i') >= 0, num = flags.indexOf('n') >= 0;
+      var re;
+      try { re = new RegExp(pat, ci ? 'i' : ''); }
+      catch (e) { return this.println(DAN + 'grep: bad pattern' + R); }
+      var node = this._resolve(rest[1]);
+      if (!node || node.type !== 'file') return this.println(DAN + 'grep: no such file: ' + R + (rest[1] || ''));
+      var self = this;
+      node.content.replace(/\n$/, '').split('\n').forEach(function (ln, i) {
+        if (re.test(ln)) {
+          var hl = ln.replace(re, function (m) { return AMB + m + R; });
+          self.println((num ? DIM + (i + 1) + ':' + R : '') + hl);
+        }
+      });
+    };
+
+    cmds.find = function (args) {
+      var start = args.filter(function (a) { return a.charAt(0) !== '-'; })[0] || '.';
+      var nameIdx = args.indexOf('-name');
+      var pat = nameIdx >= 0 ? args[nameIdx + 1] : null;
+      var rx = pat ? new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$') : null;
+      var root = this._resolve(start);
+      if (!root) return this.println(DAN + 'find: no such path: ' + R + start);
+      var self = this;
+      (function walk(node, path) {
+        if (!rx || rx.test(self._basename(path) || path)) {
+          self.println(node.type === 'dir' ? ION + path + R : path);
+        }
+        if (node.type === 'dir') {
+          Object.keys(node.children).sort().forEach(function (k) {
+            walk(node.children[k], (path === '.' ? '' : path === '/' ? '' : path) + '/' + k);
+          });
+        }
+      })(root, start);
+    };
+
+    cmds.sleep = function (args) { /* no real delay in a single-threaded demo */ };
+
+    cmds.echo = function (args) {
+      // Support -n (suppress the trailing newline); $VARS are expanded.
+      var noNl = args[0] === '-n';
+      if (noNl) args = args.slice(1);
+      var self = this;
+      var out = args.map(function (a) { return self._expand(a); });
+      if (noNl) this.print(out.join(' '));
+      else this.println(out.join(' '));
+    };
+    cmds.printf = function (args) {
+      if (!args.length) return;
+      var fmt = this._expand(args[0]);
+      var rest = args.slice(1);
+      var k = 0;
+      var out = fmt
+        .replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\r/g, '\r')
+        .replace(/%[sd]/g, function () { return rest[k++] != null ? rest[k - 1] : ''; });
+      this.print(out);
+    };
     cmds.whoami = function () { this.println('jondri'); };
     cmds.uname = function (args) {
-      this.println(args.indexOf('-a') >= 0
-        ? 'Mesin XENO 1.0 web deep-field x86_64 GNU/Browser'
-        : 'Mesin');
+      var all = args.indexOf('-a') >= 0;
+      if (all) return this.println('Mesin XENO 1.0 web deep-field x86_64 GNU/Browser');
+      if (args.indexOf('-r') >= 0) return this.println('1.0-web');
+      if (args.indexOf('-m') >= 0) return this.println('x86_64');
+      if (args.indexOf('-n') >= 0) return this.println('mesin');
+      this.println('Mesin');
     };
-    cmds.date = function () { this.println(new Date().toString()); };
+    cmds.hostname = function () { this.println('mesin'); };
+    cmds.date = function (args) {
+      var d = new Date();
+      if (args[0] === '+%s') return this.println(String(Math.floor(d.getTime() / 1000)));
+      if (args[0] === '-u' || args[0] === '+%u') return this.println(d.toUTCString());
+      this.println(d.toString());
+    };
+    cmds.uptime = function () { this.println(DIM + 'up ' + R + this._uptime() + DIM + ', 1 user, load average: 0.00' + R); };
+    cmds.env = function () {
+      var self = this;
+      Object.keys(this.env).sort().forEach(function (k) { self.println(k + '=' + self.env[k]); });
+    };
+    cmds.export = function (args) {
+      var self = this;
+      args.forEach(function (a) {
+        var eq = a.indexOf('=');
+        if (eq > 0) self.env[a.slice(0, eq)] = a.slice(eq + 1);
+      });
+    };
+    cmds.which = function (args) {
+      var self = this;
+      args.forEach(function (a) {
+        if (self.commands[a]) self.println('/usr/bin/' + a);
+        else self.println(DAN + 'which: not found: ' + R + a);
+      });
+    };
+    cmds.seq = function (args) {
+      var a = args.map(Number);
+      var start = a.length > 1 ? a[0] : 1;
+      var step = a.length > 2 ? a[1] : 1;
+      var end = a.length > 1 ? a[a.length - 1] : a[0];
+      if (!isFinite(start) || !isFinite(end) || step === 0) return;
+      var out = [];
+      if (step > 0) for (var i = start; i <= end; i += step) out.push(i);
+      else for (var j = start; j >= end; j += step) out.push(j);
+      for (var k = 0; k < out.length; k++) this.println(String(out[k]));
+    };
+    cmds.expr = function (args) {
+      var expr = args.join(' ');
+      if (!/^[-+*/%(). 0-9]+$/.test(expr)) return this.println(DAN + 'expr: syntax error' + R);
+      try { /* eslint-disable no-new-func */ this.println(String(Function('return (' + expr + ')')())); }
+      catch (e) { this.println(DAN + 'expr: syntax error' + R); }
+    };
     cmds.history = function () {
       var self = this;
       this.history.forEach(function (h, i) { self.println(DIM + self._pad(' ' + (i + 1), 5) + R + '  ' + h); });
@@ -440,7 +602,14 @@
     };
 
     cmds.exit = function () { this.println(DIM + 'There is no exit from the mesh. (refresh to reboot)' + R); };
-    cmds.man = function (a) { this.println(DIM + 'man: no manuals — try `help` or `about`.' + R); };
+    cmds.man = function (a) {
+      if (a[0] && this.commands[a[0]]) {
+        this.println(B + a[0] + R + DIM + ' — a Mesin built-in. Run ' + R + AUR + 'help' + R +
+          DIM + ' for the synopsis of every command.' + R);
+      } else {
+        this.println(DIM + 'man: no manuals — try `help` or `about`.' + R);
+      }
+    };
 
     return cmds;
   };
@@ -448,6 +617,33 @@
   // ── Misc helpers ───────────────────────────────────────────────────────
   MesinShell.prototype._pad = function (s, n) {
     s = String(s); while (s.length < n) s += ' '; return s;
+  };
+  MesinShell.prototype._padL = function (s, n) {
+    s = String(s); while (s.length < n) s = ' ' + s; return s;
+  };
+  // Substitute $VAR / ${VAR} from the environment (used by echo / printf).
+  MesinShell.prototype._expand = function (s) {
+    var env = this.env;
+    return String(s).replace(/\$\{(\w+)\}|\$(\w+)/g, function (m, a, b) {
+      var key = a || b;
+      return env[key] != null ? env[key] : '';
+    });
+  };
+  // Shared body for head / tail.
+  MesinShell.prototype._headTail = function (args, isHead) {
+    var n = 10;
+    var paths = [];
+    for (var i = 0; i < args.length; i++) {
+      if (args[i] === '-n') { n = parseInt(args[++i], 10) || 10; }
+      else if (/^-\d+$/.test(args[i])) { n = parseInt(args[i].slice(1), 10); }
+      else if (args[i].charAt(0) !== '-') paths.push(args[i]);
+    }
+    if (!paths[0]) return this.println(DIM + 'usage: ' + (isHead ? 'head' : 'tail') + ' [-n N] <file>' + R);
+    var node = this._resolve(paths[0]);
+    if (!node || node.type !== 'file') return this.println(DAN + (isHead ? 'head' : 'tail') + ': no such file: ' + R + paths[0]);
+    var lines = node.content.replace(/\n$/, '').split('\n');
+    var slice = isHead ? lines.slice(0, n) : lines.slice(-n);
+    for (var j = 0; j < slice.length; j++) this.println(slice[j]);
   };
   MesinShell.prototype._columns = function (styled) {
     return '  ' + styled.join('   ');

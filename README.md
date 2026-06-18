@@ -25,8 +25,15 @@ cd web && python3 -m http.server 8080   # → http://localhost:8080
 The web terminal has a real cell grid + ANSI state machine ([`terminal.js`](web/terminal.js)),
 the XENO 256-colour palette ported 1:1 from `TerminalColorScheme.kt`
 ([`palette.js`](web/palette.js)), and a line-editing shell with history,
-tab-completion and an in-memory filesystem ([`shell.js`](web/shell.js)). Try
-`help`, `neofetch`, `tree`, `colors`, `open hub`. Pushing to `main` auto-deploys
+tab-completion and an in-memory filesystem ([`shell.js`](web/shell.js)).
+
+Built-in commands: `help` · `about` · `neofetch` · `ls` (`-la`) · `cd` · `pwd` ·
+`cat` · `head` · `tail` · `tree` · `grep` · `wc` · `find` · `mkdir` · `touch` ·
+`rm` · `cp` · `mv` · `echo` · `printf` · `env` · `export` · `which` · `date` ·
+`uptime` · `whoami` · `uname` · `hostname` · `seq` · `expr` · `colors` ·
+`history` · `clear` · `banner` · `man` · `open`. The on-screen key bar adds
+Termux-style one-shot **CTRL** / **ALT** modifiers alongside Esc/Tab/arrows.
+Try `help`, `neofetch`, `tree`, `colors`, `open hub`. Pushing to `main` auto-deploys
 via [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)
 (enable **Settings → Pages → Source → GitHub Actions** once).
 
