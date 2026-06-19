@@ -4,10 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#03060E">
-  <meta name="description" content="Mesin — a terminal emulator in the XENO design language. A self-contained web demo of the native Android terminal: real VT100/ANSI renderer, simulated shell.">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Mesin — a terminal emulator in the XENO design language. A self-contained, installable web demo of the native Android terminal: real VT100/ANSI renderer, simulated shell, fully offline.">
   <title>Mesin · XENO terminal</title>
 
+  <!-- PWA / iOS — installs as a standalone terminal -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mesin">
   <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Mesin · XENO terminal">
+  <meta property="og:description" content="An installable, offline terminal in the XENO design language.">
+  <meta property="og:type" content="website">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
@@ -76,5 +90,11 @@
   <script src="terminal.js"></script>
   <script src="shell.js"></script>
   <script src="main.js"></script>
+  <script>
+    // Register the service worker so the terminal installs and runs offline.
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
 </body>
 </html>

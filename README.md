@@ -15,6 +15,12 @@ web build** in [`web/`](web/) that reuses the same VT100/ANSI renderer model and
 runs a simulated shell (`mesin-sh`) over it. Same Deep Field palette, same block
 cursor, same key handling — minus the kernel.
 
+It's an **installable, offline PWA**: add it to your home screen and it launches
+standalone — a Termux-style terminal that keeps working with no network — backed
+by a [service worker](web/sw.js) app-shell cache and a
+[web manifest](web/manifest.webmanifest). The XENO mesh icons are rendered by a
+dependency-free generator ([`web/gen_icons.py`](web/gen_icons.py)).
+
 > 🔭 **Live:** https://jondridev.github.io/mesin/
 
 ```bash
