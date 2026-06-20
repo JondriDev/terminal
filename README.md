@@ -22,6 +22,11 @@ cursor, same key handling — minus the kernel.
 cd web && python3 -m http.server 8080   # → http://localhost:8080
 ```
 
+The web build is an **installable PWA**: open it and choose *Install* / *Add to
+Home Screen* to launch Mesin standalone, with its own Deep-Field icon, working
+fully offline via a service worker — the closest a browser gets to the native
+app. Icons are rendered by `python3 web/gen_icons.py` (no dependencies).
+
 The web terminal has a real cell grid + ANSI state machine ([`terminal.js`](web/terminal.js)),
 the XENO 256-colour palette ported 1:1 from `TerminalColorScheme.kt`
 ([`palette.js`](web/palette.js)), and a line-editing shell with history,
