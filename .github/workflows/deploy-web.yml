@@ -2,7 +2,7 @@ name: Deploy Web (GitHub Pages)
 
 # Publishes the self-contained web terminal in web/ to GitHub Pages.
 # One-time setup: repo Settings → Pages → Build and deployment → Source = "GitHub Actions".
-# Live at: https://jondridev.github.io/mesin/
+# Live at: https://jondridev.github.io/terminal/  (repo mesin was renamed to terminal)
 
 on:
   push:

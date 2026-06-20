@@ -15,7 +15,7 @@ web build** in [`web/`](web/) that reuses the same VT100/ANSI renderer model and
 runs a simulated shell (`mesin-sh`) over it. Same Deep Field palette, same block
 cursor, same key handling — minus the kernel.
 
-> 🔭 **Live:** https://jondridev.github.io/mesin/
+> 🔭 **Live:** https://jondridev.github.io/terminal/
 
 ```bash
 # It's static — no build step. Serve the folder and open it:
